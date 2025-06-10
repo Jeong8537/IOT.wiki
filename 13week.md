@@ -98,4 +98,4 @@ participant[Receiver]
 
 ##### ZigBee 주소할당
 - 분산 할당 식: 깊이에 따른 주소 할당 크기
-$$C_{skip}(d) = (1+C_m -R_m -C_m \cdot R_m^{\;\;(L_m-d-1)}) / (1-R_m)$$
+$$C_{skip}(d) = (1+C_m -R_m -C_m \cdot R_m^{\,\,\,(L_m-d-1)}) / (1-R_m)$$

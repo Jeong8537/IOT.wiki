@@ -95,7 +95,54 @@ participant[Receiver]
     > 응용(application)이 네트워크를 사용할 수 있도록 지원
     * 응용 (APL, Application)
     > 응용 프로그램 동작
+##### MAC 계층
+- MAC 계층 특징
+    * 세 종류의 기기가 정의됨
+        * Network Coordinator (NC) : 
+        * Full Function Device (FFD) :
+        * Reduced Function Device (RFD) :
+    * MAC의 선택 사양
+        * Non-Beacon 통신
+        * Beacon 통신
+###### 지그비 기기
+- 지그비의 CSMA-CA
+    * RTS, CTS를 사용하지 않음
+###### 슈퍼 프레임 (Super Frame)
+> 슈퍼 프레임은 비콘(Beacon), CAP(Contention Access Period), CFP(Contention Free Period)로 구성
 
-##### ZigBee 주소할당
-- 분산 할당 식: 깊이에 따른 주소 할당 크기
+- 최대 16개의 슬롯으로 구성
+- 슈퍼 프레임은 최소 15ms에서 최소 245초 가능
+- 항상 비콘으로 시작
+    * 비콘은 PAN 코디네이터 (네트워크 코디네이터)가 송신
+###### MAC 프레임 형식
+
+###### 데이터 프레임
+
+###### 주소
+
+###### ZigBee 주소할당
+- 분산 주소 할당 기법 (Distributed Address Assignment Mechanism)
+    * 16 비트 어드레스 할당 방법
+    * ZigBee장치를 가진 노드가 ZigBee 네트워크에 참여할 때 이 노드의 부모노드가 정해진 식에 따라 부여
+    * ZigBee 라우터는 모두 자신의 자식 노드에게 주소 할당을 할 수 있음
+    => **분산 방식**
+
+- 중앙 집중 할당 기법과의 비교
+    * 중앙 집중 할당 기법 : 하나의 노드가 모든 네트워크의 기기의 주소를 할당 
+    => 제어 메세지 (제어 트래픽)이 많이 필요
+    * 분산 주소 할당 기법의 장점 : 네트워크 상의 트래픽을 줄일 수 있음
+
+- 분산 할당 식: **깊이에 따른 주소 할당 크기**
 $$C_{skip}(d) = (1+C_m -R_m -C_m \cdot R_m^{\quad(L_m-d-1)}) / (1-R_m)$$
+$$
+\begin{align}
+    {C_m} : 최대자식의\ 개수 && \\
+    {L_m} : 네트워크\ Tree의\ 최대\ 깊이 && \\
+    {R_m} : 자식으로\ 가질\ 수\ 있는\ 최대\ Zigbee\ 라우터\ 개수 && \\
+    {d} : 현재\ 노드의\ 깊이 && \\
+    {C_{skip}(d)} : 깊이\ d\ 노드가\ 가질\ 수\ 있는\ 주소의\ 부분블록크기 && \\
+    {n} : 어떤\ 부모노드를\ 통해\ 네트워크에\ 참여한\ 노드의\ 순서 && \\
+    {A_parent} : 부모노드의\ 주소 && \\
+    {A_n} : n-번째\ 엔드\ 디바이스의\ 주소 &&
+\end{align}
+$$

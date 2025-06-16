@@ -115,10 +115,73 @@ participant[Receiver]
 - 항상 비콘으로 시작
     * 비콘은 PAN 코디네이터 (네트워크 코디네이터)가 송신
 ###### MAC 프레임 형식
+> MAC 프레임의 종류 (Type) : 4가지
+- 비콘 프레임
+- 데이터 프레임
+    - 상위 계층에 전달
 
-###### 데이터 프레임
+- 확인 프레임
+- MAC 프레임
+    - MAC 계층 간에 전달 위해 사용 | 상위 계층에 전달 안됨
 
+###### 데이터 프레임(Data Frame)
+> 데이터의 송수신에 사용
+1) Frame control field: frame type, 주소 형식 등 Frame에 관한 정보
+2) Sequence Number field: Frame의 일렬 번호 -> 전송 확인하기 위해 사용
+3) Payload field: 실제 Data가 실리는 곳
+4) Frame check Sequence field: Frame의 에러를 체크
+
+**기본 프레임 구조**
+| 필드 (Field) | 크기 (Bytes) | 설명 |
+| :--- | :--- | :--- |
+| Frame Control | 2 | 프레임 제어 (종류, 주소 지정 방식 등) |
+| Sequence Number | 1 | 순서 번호 |
+| Address Info | 4 또는 20 | 주소 정보 (아래 참고) |
+| Data Payload | n | 실제 데이터 |
+| Frame Check Sequence | 2 | 오류 검사 |
+
+**Address Info 상세 구조**
+| 필드 (Field) | 크기 (Bytes) |
+| :--- | :--- |
+| Destination PAN ID | 0 / 2 |
+| Destination Address | 2 / 8 |
+| Source PAN ID | 0 / 2 |
+| Source Address | 2 / 8 |
 ###### 주소
+- Extended Address(IEEE Address)
+    - 64bits
+    - 지그비 장비를 위한 유일한 주소
+
+- Short Address (NWK Address)
+    - 16bits
+    - 코디네이터 등으로 부터 할당 받은 주소(변경 가능)
+
+- MAC 주소
+    - PAN (Personal Area Network) ID + 주소
+    - PAN ID: 네트워크 주소, 코디네이터가 할당한 ID
+    - Address : 2Byte 또는 8Byte
+        - 2 Byte: 코디네이터가 할당해준 주소
+        - 8 Byte: 처음 제작될 때 제작사가 할당해준 주소 
+        **참고: Byte를 Octet이라고 함**
+
+- MAC 주소 필드
+    - 주소 또는 PAN ID + 주소로 목적지(Destination)과 근원지(Source)를 표현
+
+- MAC 주소 표시 방법
+    - 0/2는 없을 수도 있고, 2 Byte를 쓸 수도 있다는 의미
+    - 대표적인 쓰임
+        - 같은 네트워크 내: 목적지 주소(2) + 근원지 주소(2) → 4byte
+        - 다른 네트워크 간 : 목적지 PAN ID(2) + 목적지 주소(2)
+        근원지 PAN ID(2) + 근원지 주소(2) → 8 byte
+        - 다른 네트워크 간에서 코디네이터가 부여한 주소를 사용하지 않을 때:
+        : 목적지 PAN ID(2) + 목적지 주소(8)
+        근원지 PAN ID(2) + 근원지 주소(8) → 20 byte
+
+| 목적지 PAN ID | 목적지 주소 | 근원지 PAN ID | 근원지 주소 |
+| :---: | :---: | :---: | :---: |
+| 0/2 Bytes | 2/8 Bytes | 0/2 Bytes | 2/8 Bytes |
+
+- **어떤 주소 형식인지, 어떤 것을 (0)으로 하여 사용하지 않는지는, Frame control 필드에 표시된다.** 
 
 ###### ZigBee 주소할당
 - 분산 주소 할당 기법 (Distributed Address Assignment Mechanism)
@@ -143,3 +206,45 @@ $$C_{skip}(d) = (1+C_m -R_m -C_m \cdot R_m^{\quad(L_m-d-1)}) / (1-R_m)$$
 * $n$: 어떤 부모 노드를 통해 네트워크에 참여한 노드의 순서
 * $A_{parent}$: 부모 노드의 주소
 * $A_n$: n-번째 엔드 디바이스의 주소
+
+###### 분산 할당의 예
+
+* **입력 변수:** $C_m = 3, R_m = 3, L_m = 3$
+
+#### Cskip(d) 값 테이블
+
+| Network depth (d) | Offset value, Cskip(d) |
+| :---: | :---: |
+| 0 | 13 |
+| 1 | 4 |
+| 2 | 1 |
+| 3 | 0 |
+
+#### Cskip 계산 공식
+
+아래 공식에서 `(Cm=3, Rm=3, Lm=3)` 값이 사용됩니다.
+
+$$C_{skip}(0) = \frac{1 + 3 - 3 - 3 \cdot 3^{(3-0-1)}}{1-3} = \frac{-26}{-2} = 13$$
+
+$$C_{skip}(1) = \frac{1 + 3 - 3 - 3 \cdot 3^{(3-1-1)}}{1-3} = \frac{-8}{-2} = 4$$
+
+$$C_{skip}(2) = \frac{1 + 3 - 3 - 3 \cdot 3^{(3-2-1)}}{1-3} = \frac{-2}{-2} = 1$$
+
+#### 네트워크 구조 설명 (다이어그램)
+
+다이어그램은 각 노드(장치)의 주소가 어떻게 할당되는지를 보여줍니다.
+
+* **Root (주소: 0)**
+    * `depth = 0`, $C_{skip}(0) = 13$
+    * **자식 노드 (depth 1):**
+        * **노드 (주소: 1)**
+            * `depth = 1`, $C_{skip}(1) = 4$
+            * **자식 노드 (depth 2):**
+                * 노드 (주소: 2)
+                * 노드 (주소: 6)
+        * **노드 (주소: 14)**
+        * **노드 (주소: 27)**
+            * `depth = 1`, $C_{skip}(1) = 4$
+            * **자식 노드 (depth 2):**
+                * 노드 (주소: 28)
+                * 노드 (주소: 32)

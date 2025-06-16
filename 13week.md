@@ -133,7 +133,8 @@ participant[Receiver]
     * 분산 주소 할당 기법의 장점 : 네트워크 상의 트래픽을 줄일 수 있음
 
 - 분산 할당 식: **깊이에 따른 주소 할당 크기**
-$$C_{skip}(d) = (1+C_m -R_m -C_m \cdot R_m^{\quad(L_m-d-1)}) / (1-R_m)\\$$
+
+$C_{skip}(d) = (1+C_m -R_m -C_m \cdot R_m^{\quad(L_m-d-1)}) / (1-R_m)\\$
 * $C_m$: 최대 자식의 개수
 * $L_m$: 네트워크 Tree의 최대 깊이
 * $R_m$: 자식으로 가질 수 있는 최대 Zigbee 라우터 개수
